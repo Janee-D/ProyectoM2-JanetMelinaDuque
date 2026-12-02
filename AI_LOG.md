@@ -25,7 +25,7 @@ Registro del uso de IA durante el desarrollo del proyecto.
 
 **Herramienta:** Claude
 
-**Prompt:** "Hola, necesito ayuda con esto: la guía del proyecto trae un ejemplo con 3 authors y 5 posts. Quiero que mis datos incluyan: un author con varios posts (por ejemplo, 3), un author con un solo post, un author sin posts (para probar que `GET /posts/author/:authorId` devuelve una lista vacía y no un error), posts publicados y no publicados, y emails distintos entre sí (los necesito para probar el email duplicado). Que los authors y posts parezcan reales, no el típico Juan Pérez, sino diseñadores. Elegí a Karl Lagerfeld, Iris van Herpen y Alexander McQueen." (El tema lo elegí por mi interés en la moda.)
+**Prompt:** "Hola, necesito ayuda con esto: la guía del proyecto trae un ejemplo con 3 authors y 5 posts. Quiero que mis datos incluyan: un author con varios posts (por ejemplo, 3), un author con un solo post, un author sin posts (para probar que `GET /posts/author/:authorId` devuelve una lista vacía y no un error), posts publicados y no publicados, y emails distintos entre sí (los necesito para probar el email duplicado). Que los authors y posts parezcan reales, no el típico Juan Pérez, sino diseñadores. Elegí a Karl Lagerfeld, Iris van Herpen y Alexander McQueen." (El tema lo elegí por mi interes en el diseño de indumentaria, los usaba de referencia en la universidad.)
 
 **Qué devolvió la IA:** los datos en formato JSON, con 3 authors y 4 posts.
 

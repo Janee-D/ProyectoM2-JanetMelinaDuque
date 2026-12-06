@@ -46,3 +46,17 @@ Registro del uso de IA durante el desarrollo del proyecto.
   - `DELETE FROM authors WHERE id = 1;`: sus posts se borraron también (`ON DELETE CASCADE`).
   - `JOIN` de `posts` con `authors`: devolvió solo los posts de los autores que quedaban.
 - Volví a ejecutar `setup.sql` y `seed.sql` para dejar los datos limpios.
+
+## 2026-12-06: Etapa 2, endpoints en memoria
+
+**Herramienta:** Claude
+
+**Prompt:** Pedí ayuda para armar `app.js`, `server.js`, los scripts y los endpoints de `authors` y de lectura de `posts`, entendiendo qué hace cada parte.
+
+**Qué cambié:**
+- Usé `nextId = 5` porque mi seed tiene 4 authors (agregué a Issey Miyake).
+- Armé el array de posts según mi seed: Alexander (id 3) sin posts.
+- Corregí el nombre del archivo `posts.routers.js` a `posts.routes.js`.
+- Elegí `204` sin body para el DELETE y lo anoté en el README.
+
+**Cómo lo probé:** en Thunder Client, cada endpoint con casos de éxito y de error (200, 201, 400, 404, 204) y lista vacía en `/posts/author/3`.

@@ -81,3 +81,9 @@ Registro del uso de IA durante el desarrollo del proyecto.
 - **Prompt:** pedí ayuda para pasar posts a SQL y devolver los posts de un autor con los datos del autor.
 - **Qué cambié:** creé `posts.service.js`. `getByAuthor` usa `JOIN authors` y `json_build_object` para devolver cada post con un campo `author`. Reescribí `posts.routes.js` con validaciones. El error `23503` (author_id inexistente) responde 400.
 - **Cómo lo verifiqué:** probé 11 casos en Thunder Client: listas, 404, lista vacía de McQueen (`[]`), POST válido (201), `author_id: 999` (400), title vacío (400), PUT parcial y DELETE (204 y luego 404).
+
+### Entrada 4: middleware de errores
+- **Prompt:** pedí ayuda para manejar errores inesperados con un middleware.
+- **Qué cambié:** creé `errorHandler.js` (4 parámetros, responde 500 en JSON, deja el detalle en `console.error`) y lo registré en `app.js` después de las rutas.
+- **Cómo lo verifiqué:** cambié `DB_NAME` a una base inexistente y `GET /authors` devolvió 500 en JSON.
+- **Problemas:** una carpeta `db` quedó renombrada como `db_name` por error (Git la mostraba como archivos borrados) y la volví a renombrar. También tuve procesos viejos ocupando el puerto 3000 (`EADDRINUSE`).

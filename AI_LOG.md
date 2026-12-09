@@ -60,3 +60,24 @@ Registro del uso de IA durante el desarrollo del proyecto.
 - Elegí `204` sin body para el DELETE y lo anoté en el README.
 
 **Cómo lo probé:** en Thunder Client, cada endpoint con casos de éxito y de error (200, 201, 400, 404, 204) y lista vacía en `/posts/author/3`.
+
+## Etapa 2: posts en memoria y conexión a PostgreSQL
+
+### Entrada 1: POST, PUT y DELETE de posts en memoria
+- **Prompt:** pedí ayuda para terminar los endpoints de posts con datos en memoria, validando `title`, `content` y `author_id` no vacíos.
+- **Qué cambié:** agregué `POST`, `PUT` y `DELETE` en `posts.routes.js`. El `DELETE` responde 204 sin body, o 404 si el post no existe.
+- **Cómo lo verifiqué:** probé cada endpoint en Thunder Client con casos correctos y con errores (400 y 404).
+- **Problema:** al levantar el servidor apareció `EADDRINUSE` (puerto 3000 ocupado por un servidor viejo). Lo resolví buscando el proceso con `netstat -ano | findstr :3000` y cerrándolo con `taskkill /PID <número> /F`.
+
+### Entrada 2: conexión a PostgreSQL y service de authors
+- **Prompt:** pedí ayuda para conectar Express con PostgreSQL y pasar authors de arrays a consultas SQL.
+- **Qué cambié:** creé `src/db/config.js` (Pool de `pg`, acepta `DATABASE_URL` o las variables sueltas del `.env`) y `src/db/test-connection.js`. Creé `src/services/authors.service.js` con consultas parametrizadas (`$1, $2`), `RETURNING *` y `COALESCE` para actualizar solo los campos recibidos. Reescribí `authors.routes.js` con `async/await`, `try/catch` y `next(error)`. El error `23505` (email repetido) responde 409.
+- **Cómo lo verifiqué:** `node src/db/test-connection.js` mostró `Conexión OK`. Probé los endpoints en Thunder Client, reinicié el servidor y comprobé que los datos siguen en la base. Miré la tabla en pgAdmin con `SELECT`.
+- **Problemas:**
+  - `pool.query is not a function`: `config.js` estaba vacío y `require` devolvía `{}`. Lo resolví pegando el código y guardando.
+  - Los ids saltaron (el autor nuevo tuvo id 7): la secuencia de `SERIAL` no retrocede aunque falle un insert. No es un error.
+
+### Entrada 3: service de posts con JOIN
+- **Prompt:** pedí ayuda para pasar posts a SQL y devolver los posts de un autor con los datos del autor.
+- **Qué cambié:** creé `posts.service.js`. `getByAuthor` usa `JOIN authors` y `json_build_object` para devolver cada post con un campo `author`. Reescribí `posts.routes.js` con validaciones. El error `23503` (author_id inexistente) responde 400.
+- **Cómo lo verifiqué:** probé 11 casos en Thunder Client: listas, 404, lista vacía de McQueen (`[]`), POST válido (201), `author_id: 999` (400), title vacío (400), PUT parcial y DELETE (204 y luego 404).

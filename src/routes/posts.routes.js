@@ -1,9 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const postsService = require("../services/posts.service");
-
-const esVacio = (valor) => typeof valor !== "string" || valor.trim() === "";
-const esIdValido = (valor) => Number.isInteger(Number(valor)) && Number(valor) > 0;
+const { validarPost, esIdValido } = require("../utils/validators");
 
 router.get("/", async (req, res, next) => {
   try {
@@ -17,10 +15,10 @@ router.get("/", async (req, res, next) => {
 // Va ANTES de "/:id", si no Express tomaría "author" como un id
 router.get("/author/:authorId", async (req, res, next) => {
   try {
-    const authorId = Number(req.params.authorId);
-    if (!esIdValido(authorId)) {
+    if (!esIdValido(req.params.authorId)) {
       return res.status(400).json({ error: "authorId inválido" });
     }
+    const authorId = Number(req.params.authorId);
     const posts = await postsService.getByAuthor(authorId);
     res.status(200).json(posts);
   } catch (error) {
@@ -30,10 +28,10 @@ router.get("/author/:authorId", async (req, res, next) => {
 
 router.get("/:id", async (req, res, next) => {
   try {
-    const id = Number(req.params.id);
-    if (!esIdValido(id)) {
+    if (!esIdValido(req.params.id)) {
       return res.status(404).json({ error: "Post no encontrado" });
     }
+    const id = Number(req.params.id);
     const post = await postsService.getById(id);
     if (!post) {
       return res.status(404).json({ error: "Post no encontrado" });
@@ -46,12 +44,11 @@ router.get("/:id", async (req, res, next) => {
 
 router.post("/", async (req, res, next) => {
   try {
-    const { title, content, author_id, published } = req.body;
-    if (esVacio(title) || esVacio(content) || !esIdValido(author_id)) {
-      return res
-        .status(400)
-        .json({ error: "title, content y author_id son obligatorios" });
+    const errorValidacion = validarPost(req.body);
+    if (errorValidacion) {
+      return res.status(400).json({ error: errorValidacion });
     }
+    const { title, content, author_id, published } = req.body;
     const post = await postsService.create({ title, content, author_id, published });
     res.status(201).json(post);
   } catch (error) {
@@ -64,18 +61,14 @@ router.post("/", async (req, res, next) => {
 
 router.put("/:id", async (req, res, next) => {
   try {
-    const id = Number(req.params.id);
-    if (!esIdValido(id)) {
+    if (!esIdValido(req.params.id)) {
       return res.status(404).json({ error: "Post no encontrado" });
     }
-    const { title, content, author_id } = req.body;
-    if (
-      (title !== undefined && esVacio(title)) ||
-      (content !== undefined && esVacio(content)) ||
-      (author_id !== undefined && !esIdValido(author_id))
-    ) {
-      return res.status(400).json({ error: "Alguno de los campos es inválido" });
+    const errorValidacion = validarPost(req.body, true);
+    if (errorValidacion) {
+      return res.status(400).json({ error: errorValidacion });
     }
+    const id = Number(req.params.id);
     const post = await postsService.update(id, req.body);
     if (!post) {
       return res.status(404).json({ error: "Post no encontrado" });
@@ -91,10 +84,10 @@ router.put("/:id", async (req, res, next) => {
 
 router.delete("/:id", async (req, res, next) => {
   try {
-    const id = Number(req.params.id);
-    if (!esIdValido(id)) {
+    if (!esIdValido(req.params.id)) {
       return res.status(404).json({ error: "Post no encontrado" });
     }
+    const id = Number(req.params.id);
     const deleted = await postsService.remove(id);
     if (!deleted) {
       return res.status(404).json({ error: "Post no encontrado" });

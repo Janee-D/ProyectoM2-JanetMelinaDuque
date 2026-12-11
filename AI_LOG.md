@@ -87,3 +87,18 @@ Registro del uso de IA durante el desarrollo del proyecto.
 - **Qué cambié:** creé `errorHandler.js` (4 parámetros, responde 500 en JSON, deja el detalle en `console.error`) y lo registré en `app.js` después de las rutas.
 - **Cómo lo verifiqué:** cambié `DB_NAME` a una base inexistente y `GET /authors` devolvió 500 en JSON.
 - **Problemas:** una carpeta `db` quedó renombrada como `db_name` por error (Git la mostraba como archivos borrados) y la volví a renombrar. También tuve procesos viejos ocupando el puerto 3000 (`EADDRINUSE`).
+
+## Entrada 5: Validaciones centralizadas
+
+- **Prompt:** Pedí funciones de validación que devuelvan un mensaje de error o `null`, en `src/utils/validators.js`, y que se usen desde las rutas de authors y posts.
+- **Qué cambié:**
+  - Moví `validators.js` de `middlewares/` a `utils/`.
+  - Usé `validarAuthor` y `validarPost` (modo parcial para PUT) y `esIdValido` en ambas rutas.
+  - Corregí dos cosas que la IA había omitido: `bio` no contaba como campo para actualizar en el PUT de authors, y `author_id` no se validaba en el PUT de posts.
+- **Cómo lo verifiqué:** 20 pruebas manuales en Thunder Client (400, 404, 409, 200). El mensaje de error del PUT vacío me mostró que el servidor leía el archivo viejo, y comparándolo con mi archivo detecté que el cambio no se había pegado.
+
+## Entrada 6: Tests automatizados
+
+- **Prompt:** Pedí tests con vitest y supertest contra la base real, con casos de éxito y de error, y limpieza de los datos creados.
+- **Qué cambié:** Script `"test": "vitest run"` y dos archivos: `tests/authors.test.js` (9 tests) y `tests/posts.test.js` (11 tests), incluido el del JOIN.
+- **Cómo lo verifiqué:** `npm test` con 20 tests en verde, y un `SELECT * FROM authors` en pgAdmin para confirmar que no quedó basura (solo los 4 autores del seed).

@@ -37,3 +37,14 @@ Si existe `DATABASE_URL`, se usa en lugar de las variables `DB_*` (útil para el
 
 `GET /posts/author/:authorId` devuelve los posts con los datos del autor en el campo `author` (JOIN). Si el autor no tiene posts, devuelve `[]`.
 Al borrar un autor se borran sus posts (`ON DELETE CASCADE`).
+
+## Tests
+
+Los tests usan vitest y supertest y corren contra la base de datos real configurada en `.env`.
+
+1. Cargá `setup.sql` y `seed.sql` en tu base (una sola vez).
+2. Ejecutá:
+
+   npm test
+
+Los tests crean sus propios datos con emails únicos y los borran al terminar.

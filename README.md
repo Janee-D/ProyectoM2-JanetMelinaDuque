@@ -22,7 +22,7 @@ API REST de un miniblog sobre moda y diseñadores. Permite gestionar **autores**
    ```
 
 2. Crear una base de datos vacía llamada `miniblog_db` (en pgAdmin: clic derecho en *Databases* → *Create* → *Database*).
-3. Crear un archivo `.env` a partir de `.env.example` con los datos de tu base (ver la sección siguiente).
+3. Crear un archivo `.env` a partir de `.env.example` y completarlo con tus datos: en `DB_NAME` poné `miniblog_db` (la base del paso 2), y en `DB_USER` y `DB_PASSWORD` tu usuario y contraseña de PostgreSQL (ver la sección siguiente).
 4. Crear las tablas y cargar los datos de prueba ejecutando, en este orden, `src/db/setup.sql` y `src/db/seed.sql` sobre `miniblog_db` (por ejemplo, en el Query Tool de pgAdmin). Atención: `setup.sql` borra las tablas si ya existían.
 5. Probar la conexión: `node src/db/test-connection.js`
 6. Levantar el servidor: `npm run dev` (o `npm start`).

@@ -1,6 +1,4 @@
-- ---
-
-- ## 2026-12-01: Estructura inicial y setup.sql
+## 2026-12-01: Estructura inicial y setup.sql
 
 - Etapa: 0 y 1 (repo, estructura y base de datos)
 
@@ -20,9 +18,9 @@
 - Ejecuté setup.sql dos veces en pgAdmin sin errores.
 - Comprobé las columnas de authors en las propiedades de la tabla.
 - Revisé con git status que .env no apareciera antes de subir.
-- ---
+---
 
-- ## 2026-12-01: seed.sql
+## 2026-12-01: seed.sql
 
 - Etapa: 1 (base de datos)
 
@@ -51,9 +49,9 @@
 - DELETE FROM authors WHERE id = 1;: sus posts se borraron también (ON DELETE CASCADE).
 - JOIN de posts con authors: devolvió solo los posts de los autores que quedaban.
 - Volví a ejecutar setup.sql y seed.sql para dejar los datos limpios.
-- ---
+---
 
-- ## 2026-12-04: Endpoints de authors en memoria
+## 2026-12-04: Endpoints de authors en memoria
 
 - Etapa: 2 (endpoints con arrays)
 
@@ -68,9 +66,9 @@
 
 - Cómo lo verifiqué: En Thunder Client, cada endpoint con casos de éxito y de error (200, 201, 400, 404, 204).
 
-- ---
+---
 
-- ## 2026-12-06: Endpoints de lectura de posts en memoria
+## 2026-12-06: Endpoints de lectura de posts en memoria
 
 - Etapa: 2 (endpoints con arrays)
 
@@ -87,9 +85,9 @@
 
 - Cómo lo verifiqué: En Thunder Client, casos de éxito y de error (200, 404) y lista vacía en /posts/author/3.
 
-- ---
+---
 
-- ## 2026-12-08: POST, PUT y DELETE de posts en memoria
+## 2026-12-08: POST, PUT y DELETE de posts en memoria
 
 - Etapa: 2 (endpoints con arrays)
 
@@ -103,9 +101,9 @@
 
 - Problemas: Al levantar el servidor apareció EADDRINUSE (puerto 3000 ocupado por un servidor viejo). Lo resolví buscando el proceso con netstat -ano | findstr :3000 y cerrándolo con taskkill /PID <número> /F.
 
-- ---
+---
 
-- ## 2026-12-09: Conexión a PostgreSQL y service de authors
+## 2026-12-09: Conexión a PostgreSQL y service de authors
 
 - Etapa: 3 (conectar PostgreSQL)
 
@@ -127,9 +125,9 @@
 
 - pool.query is not a function: config.js estaba vacío y require devolvía {}. Lo resolví pegando el código y guardando.
 - Los ids saltaron (el autor nuevo tuvo id 7): la secuencia de SERIAL no retrocede aunque falle un insert. No es un error.
-- ---
+---
 
-- ## 2026-12-09: Service de posts con JOIN
+## 2026-12-09: Service de posts con JOIN
 
 - Etapa: 3 (conectar PostgreSQL)
 
@@ -146,9 +144,9 @@
 
 - Cómo lo verifiqué: Probé 11 casos en Thunder Client: listas, 404, lista vacía de McQueen ([]), POST válido (201), author_id: 999 (400), title vacío (400), PUT parcial y DELETE (204 y luego 404).
 
-- ---
+---
 
-- ## 2026-12-09: Middleware de errores
+## 2026-12-09: Middleware de errores
 
 - Etapa: 4 (validaciones y errores)
 
@@ -164,9 +162,9 @@
 
 - Problemas: Una carpeta db quedó renombrada como db_name por error (Git la mostraba como archivos borrados) y la volví a renombrar. También tuve procesos viejos ocupando el puerto 3000 (EADDRINUSE).
 
-- ---
+---
 
-- ## 2026-12-11: Validaciones centralizadas
+## 2026-12-11: Validaciones centralizadas
 
 - Etapa: 4 (validaciones y errores)
 
@@ -184,9 +182,9 @@
 
 - Cómo lo verifiqué: 20 pruebas manuales en Thunder Client (400, 404, 409, 200). El mensaje de error del PUT vacío me mostró que el servidor leía el archivo viejo, y comparándolo con mi archivo detecté que el cambio no se había pegado.
 
-- ---
+---
 
-- ## 2026-12-11: Tests automatizados
+## 2026-12-11: Tests automatizados
 
 - Etapa: 5 (tests)
 
@@ -205,9 +203,9 @@
 
 - Problemas: La IA contó mal los tests (dijo 21 y eran 20). Lo noté al comparar con la salida de npm test.
 
-- ---
+---
 
-- ## 2026-12-13: OpenAPI y Swagger UI
+## 2026-12-13: OpenAPI y Swagger UI
 
 - Etapa: 6 (OpenAPI)
 
@@ -227,9 +225,9 @@
 
 - Problemas: Al pegar bloques de YAML, VS Code corría la sangría (paths: tiene que estar al borde izquierdo). Lo corregí con Shift + Home hasta que el contador de errores de la pestaña quedó en 0.
 
-- ---
+---
 
-- ## 2026-12-13: Deploy en Railway
+## 2026-12-13: Deploy en Railway
 
 - Etapa: 7 (deploy)
 

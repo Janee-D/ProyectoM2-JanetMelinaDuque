@@ -1,0 +1,408 @@
+openapi: 3.0.3
+info:
+  title: Miniblog API
+  description: API REST de un miniblog sobre moda y diseñadores. Permite gestionar autores y sus publicaciones (posts).
+  version: 1.0.0
+
+servers:
+  - url: https://proyectom2-janetmelinaduque-production.up.railway.app
+    description: Producción (Railway)
+  - url: http://localhost:3000
+    description: Desarrollo local
+
+tags:
+  - name: Authors
+    description: Operaciones sobre autores
+  - name: Posts
+    description: Operaciones sobre posts
+
+components:
+  schemas:
+    Author:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: Karl Lagerfeld
+        email:
+          type: string
+          example: karl.lagerfeld@atelier-paris.fr
+        bio:
+          type: string
+          nullable: true
+          example: Diseñador de moda, fotógrafo y director creativo alemán.
+        created_at:
+          type: string
+          format: date-time
+
+    AuthorInput:
+      type: object
+      required:
+        - name
+        - email
+      properties:
+        name:
+          type: string
+          maxLength: 100
+          example: Coco Chanel
+        email:
+          type: string
+          maxLength: 150
+          example: coco@chanel-archive.fr
+        bio:
+          type: string
+          example: Diseñadora francesa que revolucionó la moda femenina.
+
+    AuthorUpdate:
+      type: object
+      description: Todos los campos son opcionales. Solo se actualizan los que se envían.
+      properties:
+        name:
+          type: string
+          maxLength: 100
+        email:
+          type: string
+          maxLength: 150
+        bio:
+          type: string
+
+    Post:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+          example: La evolución del traje de tweed
+        content:
+          type: string
+          example: Texto completo del post.
+        author_id:
+          type: integer
+          example: 1
+        published:
+          type: boolean
+          example: true
+        created_at:
+          type: string
+          format: date-time
+
+    PostInput:
+      type: object
+      required:
+        - title
+        - content
+        - author_id
+      properties:
+        title:
+          type: string
+          maxLength: 200
+          example: Notas sobre el desfile de otoño
+        content:
+          type: string
+          example: Texto completo del post.
+        author_id:
+          type: integer
+          example: 1
+        published:
+          type: boolean
+          default: false
+
+    PostUpdate:
+      type: object
+      description: Todos los campos son opcionales. Solo se actualizan los que se envían.
+      properties:
+        title:
+          type: string
+          maxLength: 200
+        content:
+          type: string
+        author_id:
+          type: integer
+        published:
+          type: boolean
+
+    PostWithAuthor:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        title:
+          type: string
+        content:
+          type: string
+        published:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+        author:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 1
+            name:
+              type: string
+              example: Karl Lagerfeld
+            email:
+              type: string
+              example: karl.lagerfeld@atelier-paris.fr
+            bio:
+              type: string
+              nullable: true
+
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Mensaje que explica el error
+
+  responses:
+    BadRequest:
+      description: Datos inválidos (campo faltante, vacío, demasiado largo o con tipo incorrecto)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: El recurso no existe
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    Conflict:
+      description: Conflicto, el email ya está registrado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    ServerError:
+      description: Error interno del servidor
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error: Error interno del servidor
+
+paths:
+  /authors:
+    get:
+      tags: [Authors]
+      summary: Listar todos los autores
+      responses:
+        '200':
+          description: Lista de autores
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Author'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [Authors]
+      summary: Crear un autor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorInput'
+      responses:
+        '201':
+          description: Autor creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Author'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /authors/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Id del autor
+        schema:
+          type: integer
+        example: 1
+    get:
+      tags: [Authors]
+      summary: Obtener un autor por id
+      responses:
+        '200':
+          description: El autor pedido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Author'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags: [Authors]
+      summary: Actualizar un autor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthorUpdate'
+      responses:
+        '200':
+          description: Autor actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Author'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags: [Authors]
+      summary: Eliminar un autor (y sus posts)
+      responses:
+        '204':
+          description: Autor eliminado, sin contenido en la respuesta
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /posts:
+    get:
+      tags: [Posts]
+      summary: Listar todos los posts
+      responses:
+        '200':
+          description: Lista de posts
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Post'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    post:
+      tags: [Posts]
+      summary: Crear un post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostInput'
+      responses:
+        '201':
+          description: Post creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /posts/author/{authorId}:
+    get:
+      tags: [Posts]
+      summary: Listar los posts de un autor (incluye los datos del autor)
+      parameters:
+        - name: authorId
+          in: path
+          required: true
+          description: Id del autor
+          schema:
+            type: integer
+          example: 1
+      responses:
+        '200':
+          description: Posts del autor. Devuelve una lista vacía si el autor no tiene posts.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PostWithAuthor'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '500':
+          $ref: '#/components/responses/ServerError'
+
+  /posts/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        description: Id del post
+        schema:
+          type: integer
+        example: 1
+    get:
+      tags: [Posts]
+      summary: Obtener un post por id
+      responses:
+        '200':
+          description: El post pedido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    put:
+      tags: [Posts]
+      summary: Actualizar un post
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostUpdate'
+      responses:
+        '200':
+          description: Post actualizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+    delete:
+      tags: [Posts]
+      summary: Eliminar un post
+      responses:
+        '204':
+          description: Post eliminado, sin contenido en la respuesta
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'

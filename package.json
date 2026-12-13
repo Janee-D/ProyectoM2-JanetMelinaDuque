@@ -2,7 +2,9 @@
   "dependencies": {
     "dotenv": "^18.0.10",
     "express": "^4.22.3",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "swagger-ui-express": "^5.0.1",
+    "yamljs": "^0.3.0"
   },
   "name": "proyectom2-melina-duque",
   "version": "1.0.0",

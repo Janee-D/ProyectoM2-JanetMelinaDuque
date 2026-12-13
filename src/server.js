@@ -1,4 +1,8 @@
-process.loadEnvFile();
+const fs = require("fs");
+
+if (fs.existsSync(".env")) {
+  process.loadEnvFile();
+}
 
 const app = require("./app");
 

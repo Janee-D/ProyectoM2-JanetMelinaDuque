@@ -184,3 +184,49 @@ Dos archivos: tests/authors.test.js (9 tests) y tests/posts.test.js (11 tests), 
 Cómo lo verifiqué: npm test con 20 tests en verde, y un SELECT * FROM authors en pgAdmin para confirmar que no quedó basura (solo los 4 autores del seed).
 
 Problemas: La IA contó mal los tests (dijo 21 y eran 20). Lo noté al comparar con la salida de npm test.
+
+2026-12-13: OpenAPI y Swagger UI
+
+Etapa: 6 (OpenAPI)
+
+Herramienta: Claude
+
+Prompt: Pedí ayuda para documentar mis 11 endpoints en un archivo openapi.yaml y mostrarlos con Swagger UI en /api-docs, explicándome qué es cada parte (info, servers, tags, schemas, $ref).
+
+Qué aprendí: Qué es OpenAPI, para qué sirve Swagger UI, y cómo se reutilizan schemas y respuestas con $ref.
+
+Qué cambié:
+
+Creé openapi.yaml con info, servers (Railway y localhost), tags, schemas (Author, AuthorInput, AuthorUpdate, Post, PostInput, PostUpdate, PostWithAuthor, Error), respuestas reutilizables y los 11 endpoints.
+Instalé swagger-ui-express y yamljs, y los dejé en dependencies.
+Registré /api-docs en app.js leyendo el YAML con YAML.load.
+
+Cómo lo verifiqué: Abrí /api-docs en local y en la URL pública. Probé endpoints con Try it out. Corrí npm test de nuevo y siguieron los 20 tests en verde.
+
+Problemas: Al pegar bloques de YAML, VS Code corría la sangría (paths: tiene que estar al borde izquierdo). Lo corregí con Shift + Home hasta que el contador de errores de la pestaña quedó en 0.
+
+2026-12-13: Deploy en Railway
+
+Etapa: 7 (deploy)
+
+Herramienta: Claude
+
+Prompt: Pedí ayuda, paso a paso, para desplegar la API y la base PostgreSQL en Railway, configurar las variables de entorno y cargar setup.sql y seed.sql en la base de producción.
+
+Qué aprendí: Qué es un deploy, la diferencia entre URL interna y URL pública, que DATABASE_URL puede ser una referencia (${{Postgres.DATABASE_URL}}) y que en el plan Free los servicios se duermen.
+
+Qué cambié:
+
+Modifiqué server.js para cargar el .env solo si existe (fs.existsSync).
+Configuré DATABASE_URL como referencia al servicio Postgres, sin copiar contraseñas.
+Activé temporalmente el acceso público de la base para cargar los scripts desde pgAdmin y después lo quité.
+Instalé la GitHub App de Railway para activar el Auto deploy.
+Bajé la cuenta al plan Free.
+
+Cómo lo verifiqué: Probé en la URL pública /authors, /posts, /posts/author/1 y /api-docs. Revisé el título de la pestaña del Query Tool antes de ejecutar scripts con DROP TABLE.
+
+Problemas:
+
+El Auto deploy no funcionaba (Could not load branches) porque había agregado el repo pegando la URL. Se resolvió instalando la GitHub App y, mientras tanto, forzando el redeploy con un commit vacío.
+Un GET /authors en Swagger dio 500 en la primera consulta, porque la base estaba dormida. Al reintentar funcionó.
+Ejecuté por error un POST /authors en producción (Coco Chanel, id 5). Lo borré con DELETE /authors/5 (204) y verifiqué que quedaron los 4 autores del seed.

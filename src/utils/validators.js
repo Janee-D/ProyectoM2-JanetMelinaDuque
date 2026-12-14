@@ -12,7 +12,7 @@ function esTextoVacio(valor) {
 // true si es un número entero mayor a 0 (sirve para :id y para author_id)
 function esIdValido(valor) {
   const numero = Number(valor);
-  return Number.isInteger(numero) && numero > 0;
+    return Number.isInteger(numero) && numero > 0 && numero <= 2147483647;
 }
 
 // parcial = false → POST (todos los campos obligatorios)
@@ -29,8 +29,9 @@ function validarAuthor(datos = {}, parcial = false) {
     if (name.length > 100) return 'El campo "name" no puede superar los 100 caracteres';
   }
 
-  if (!parcial || email !== undefined) {
+    if (!parcial || email !== undefined) {
     if (esTextoVacio(email)) return 'El campo "email" es obligatorio y no puede estar vacío';
+    if (email.length > 150) return 'El campo "email" no puede superar los 150 caracteres';
     if (!EMAIL_REGEX.test(email)) return 'El campo "email" no tiene un formato válido';
   }
 

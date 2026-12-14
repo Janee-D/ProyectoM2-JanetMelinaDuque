@@ -42,6 +42,26 @@ PORT=3000
 
 Si existe `DATABASE_URL`, se usa en lugar de las variables `DB_*` (es lo que se usa en el deploy en Railway). El archivo `.env` no se sube a Git.
 
+## Estructura del proyecto
+
+```
+miniblog-api/
+├── src/
+│   ├── app.js              # App de Express (exportable para los tests)
+│   ├── server.js           # Punto de entrada (escucha en el puerto)
+│   ├── db/                 # config.js (Pool), test-connection.js, setup.sql, seed.sql
+│   ├── routes/             # authors.routes.js, posts.routes.js
+│   ├── services/           # authors.service.js, posts.service.js (consultas SQL)
+│   ├── middlewares/        # errorHandler.js (manejo global de errores)
+│   └── utils/              # validators.js (validaciones)
+├── tests/                  # authors.test.js, posts.test.js
+├── openapi.yaml            # Documentación OpenAPI
+├── AI_LOG.md               # Registro detallado del uso de IA
+├── .env.example
+├── .gitignore
+└── package.json
+```
+
 ## Documentación de la API (OpenAPI / Swagger)
 
 La especificación completa está en el archivo `openapi.yaml` (raíz del proyecto) y se muestra con Swagger UI en la ruta `/api-docs`:

@@ -4,6 +4,27 @@ API REST de un miniblog sobre moda y diseñadores. Permite gestionar **autores**
 
 **Tecnologías:** Node.js, Express 4, `pg` (PostgreSQL), `dotenv`, Swagger UI. Tests con `vitest` y `supertest`.
 
+## Demo en producción
+
+- **API:** https://proyectom2-janetmelinaduque-production.up.railway.app
+- **Swagger UI:** https://proyectom2-janetmelinaduque-production.up.railway.app/api-docs
+
+> En el plan Free de Railway la app se duerme cuando no se usa: si la primera consulta tarda o da error, esperá unos segundos y recargá.
+
+## Vista previa
+
+### Swagger UI
+
+![Swagger UI](docs/swagger.png)
+
+### Endpoints de Authors
+
+![Endpoints de Authors](docs/authors.png)
+
+### Endpoints de Posts
+
+![Endpoints de Posts](docs/posts.png)
+
 ## Requisitos
 
 - Node.js 24 o superior

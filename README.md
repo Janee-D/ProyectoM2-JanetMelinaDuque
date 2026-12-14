@@ -193,14 +193,36 @@ En el plan Free, los servicios se **duermen** cuando no se usan. La primera cons
 
 ## Uso de IA
 
-Durante el proyecto usé Claude (Anthropic) como asistente de aprendizaje y apoyo. Me ayudó a:
+Usé **Claude** (Anthropic) como apoyo de aprendizaje: para repasar con otras palabras lo visto en clase y para armar el proyecto etapa por etapa, entendiendo el porqué de cada decisión. Pedía una explicación, incorporaba el código de a un archivo, lo adaptaba a mi diseño y lo probaba antes de seguir. A continuación, cuatro de los usos más representativos.
 
-- Entender y estructurar la API (rutas, services, validaciones y manejo de errores).
-- Escribir y revisar consultas SQL parametrizadas.
-- Armar los tests con vitest y supertest.
-- Redactar la documentación OpenAPI.
-- Hacer el deploy en Railway y resolver errores de configuración.
+### 1. Datos de prueba (`seed.sql`), 01/12/2026
 
-Todo el código lo revisé, lo probé y lo guardé yo, de a un archivo por vez, y verifiqué cada cambio con tests, Thunder Client, Swagger o el navegador.
+**Prompt:** "La guía del proyecto trae un ejemplo con 3 authors y 5 posts. Quiero que mis datos incluyan: un author con varios posts, un author con un solo post, un author sin posts (para probar que `GET /posts/author/:authorId` devuelve una lista vacía y no un error), posts publicados y no publicados, y emails distintos entre sí (los necesito para probar el email duplicado). Que parezcan reales, no el típico Juan Pérez, sino diseñadores."
 
-El registro detallado (prompt usado, qué cambié y cómo lo verifiqué) está en [`AI_LOG.md`](./AI_LOG.md).
+**Qué cambié:** pasé el JSON que devolvió la IA a `INSERT` de SQL, borré un `INSERT` sobrante que usaba una columna que mi tabla no tiene, agregué a Issey Miyake como cuarto autor para cubrir los tres casos y ajusté los posts para que sumen 5.
+
+**Cómo lo verifiqué:** ejecuté `setup.sql` y `seed.sql` en pgAdmin, comprobé los datos con `SELECT` y `GROUP BY`, y probé a mano el email repetido (error `23505`), un `author_id` inexistente (error `23503`) y el borrado en cascada.
+
+### 2. Conexión a PostgreSQL y service de authors, 09/12/2026
+
+**Prompt:** "Quiero conectar Express con PostgreSQL y pasar authors de arrays a consultas SQL, con consultas parametrizadas, async/await y la lógica de SQL separada de las rutas, explicándome el porqué de cada decisión."
+
+**Qué aprendí:** qué es un Pool, por qué se usan parámetros (`$1`, `$2`) para evitar la inyección SQL y qué hace `COALESCE` en un `UPDATE` parcial.
+
+**Qué cambié:** creé `config.js` (acepta `DATABASE_URL` o las variables sueltas del `.env`), el service con `RETURNING *` y `COALESCE`, y reescribí las rutas con `try/catch` y `next(error)`. El error `23505` (email repetido) responde 409.
+
+**Cómo lo verifiqué:** `node src/db/test-connection.js`, pruebas en Thunder Client, reinicio del servidor para comprobar que los datos persisten y consulta de la tabla en pgAdmin.
+
+**Problemas:** `pool.query is not a function`, porque `config.js` estaba vacío (no había guardado el archivo). Los ids saltaron porque la secuencia de `SERIAL` no retrocede: no es un error.
+
+### 3. Validaciones centralizadas, 11/12/2026
+
+**Prompt:** "Funciones de validación en `src/utils/validators.js` que devuelvan un mensaje de error o `null`: `name` no vacío (sin contar solo espacios), email con formato válido, y `title`, `content` y `author_id` correctos. Que las dos rutas (authors y posts) usen las mismas funciones, en vez de chequeos sueltos."
+
+**Qué aprendí:** qué es una expresión regular, por qué conviene validar antes de llegar a la base (un título demasiado largo daría un 500 en vez de un 400) y para qué sirve el modo "parcial" en un `PUT`.
+
+**Qué cambié:** moví `validators.js` a `utils/` y completé dos cosas que la IA había omitido: `bio` como campo actualizable en el `PUT` de authors y la validación de `author_id` en el `PUT` de posts.
+
+**Cómo lo verifiqué:** 20 pruebas manuales en Thunder Client (400, 404, 409, 200). El mensaje de error me mostró que el servidor leía el archivo viejo: comparando con mi archivo detecté que el cambio no se había pegado.
+
+###

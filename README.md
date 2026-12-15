@@ -193,13 +193,14 @@ En el plan Free, los servicios se **duermen** cuando no se usan. La primera cons
 
 ## Uso de IA
 
-Usé **Claude** (Anthropic) como apoyo de aprendizaje: para repasar con otras palabras lo visto en clase y para armar el proyecto etapa por etapa, entendiendo el porqué de cada decisión. Pedía una explicación, incorporaba el código de a un archivo, lo adaptaba a mi diseño y lo probaba antes de seguir. A continuación, cuatro de los usos más representativos.
+Usé **Claude** (Anthropic) como apoyo de aprendizaje para repasar con otras palabras lo visto en clase y desarrollar el proyecto etapa por etapa, entendiendo el porqué de cada decisión. Mi flujo de trabajo consistió en pedir una explicación, implementar el código en mi proyecto y probarlo antes de seguir.
+A continuación, detallo cuatro de los usos más representativos (el mismo criterio lo apliqué en etapas como OpenAPI y Swagger, Railway, manejo de errores globales y endpoints en memoria):
 
 ### 1. Datos de prueba (`seed.sql`), 01/12/2026
 
-**Prompt:** "La guía del proyecto trae un ejemplo con 3 authors y 5 posts. Quiero que mis datos incluyan: un author con varios posts, un author con un solo post, un author sin posts (para probar que `GET /posts/author/:authorId` devuelve una lista vacía y no un error), posts publicados y no publicados, y emails distintos entre sí (los necesito para probar el email duplicado). Que parezcan reales, no el típico Juan Pérez, sino diseñadores."
+**Prompt:** "Hola, necesito ayuda con esto: la guía del proyecto trae un ejemplo con 3 authors y 5 posts. Quiero que mis datos incluyan: un author con varios posts (por ejemplo, 3), un author con un solo post, un author sin posts (para probar que GET /posts/author/:authorId devuelve una lista vacía y no un error), posts publicados y no publicados, y emails distintos entre sí (los necesito para probar el email duplicado). Que los authors y posts parezcan reales, no el típico Juan Pérez, sino diseñadores. Elegí a Karl Lagerfeld, Iris van Herpen y Alexander McQueen." (El tema lo elegí por mi interés en el diseño de indumentaria, los usaba de referencia en la universidad.)
 
-**Qué cambié:** pasé el JSON que devolvió la IA a `INSERT` de SQL, borré un `INSERT` sobrante que usaba una columna que mi tabla no tiene, agregué a Issey Miyake como cuarto autor para cubrir los tres casos y ajusté los posts para que sumen 5.
+**Modifiqué:** pasé el JSON que devolvió la IA a sentencias INSERT de SQL, borré un INSERT sobrante que usaba una columna inexistente en mi tabla, agregué a Issey Miyake como cuarto autor para cubrir todos los escenarios y ajusté los posts para que sumaran 5 en total.
 
 **Cómo lo verifiqué:** ejecuté `setup.sql` y `seed.sql` en pgAdmin, comprobé los datos con `SELECT` y `GROUP BY`, y probé a mano el email repetido (error `23505`), un `author_id` inexistente (error `23503`) y el borrado en cascada.
 
@@ -209,30 +210,28 @@ Usé **Claude** (Anthropic) como apoyo de aprendizaje: para repasar con otras pa
 
 **Qué aprendí:** qué es un Pool, por qué se usan parámetros (`$1`, `$2`) para evitar la inyección SQL y qué hace `COALESCE` en un `UPDATE` parcial.
 
-**Qué cambié:** creé `config.js` (acepta `DATABASE_URL` o las variables sueltas del `.env`), el service con `RETURNING *` y `COALESCE`, y reescribí las rutas con `try/catch` y `next(error)`. El error `23505` (email repetido) responde 409.
+**Qué modifiqué:** creé `config.js` (acepta `DATABASE_URL` o las variables sueltas del `.env`), el service con `RETURNING *` y `COALESCE`, y reescribí las rutas con `try/catch` y `next(error)`. El error `23505` (email repetido) responde 409.
 
-**Cómo lo verifiqué:** `node src/db/test-connection.js`, pruebas en Thunder Client, reinicio del servidor para comprobar que los datos persisten y consulta de la tabla en pgAdmin.
+**Cómo lo verifiqué:** corrí node src/db/test-connection.js, hice pruebas en Thunder Client, reinicié el servidor para comprobar la persistencia de los datos y revisé la tabla directamente en pgAdmin.
 
-**Problemas:** `pool.query is not a function`, porque `config.js` estaba vacío (no había guardado el archivo). Los ids saltaron porque la secuencia de `SERIAL` no retrocede: no es un error.
+**Problemas resueltos:** me encontré con pool.query is not a function porque config.js estaba vacío (no había guardado los cambios). También noté que los IDs saltaban, pero confirmé que se debía a que la secuencia de SERIAL no retrocede tras un error y no a un fallo del código.
 
 ### 3. Validaciones centralizadas, 11/12/2026
 
 **Prompt:** "Funciones de validación en `src/utils/validators.js` que devuelvan un mensaje de error o `null`: `name` no vacío (sin contar solo espacios), email con formato válido, y `title`, `content` y `author_id` correctos. Que las dos rutas (authors y posts) usen las mismas funciones, en vez de chequeos sueltos."
 
-**Qué aprendí:** qué es una expresión regular, por qué conviene validar antes de llegar a la base (un título demasiado largo daría un 500 en vez de un 400) y para qué sirve el modo "parcial" en un `PUT`.
+**Qué aprendí:** cómo funciona una expresión regular, por qué conviene validar los datos antes de llegar a la base (un título muy largo daría un error 500 de base de datos en lugar de un 400 de validación) y para qué sirve el modo "parcial" en un PUT.
 
-**Qué cambié:** moví `validators.js` a `utils/` y completé dos cosas que la IA había omitido: `bio` como campo actualizable en el `PUT` de authors y la validación de `author_id` en el `PUT` de posts.
+**Qué modifiqué:** moví `validators.js` a `utils/` y completé dos cosas que había omitido: `bio` como campo actualizable en el `PUT` de authors y la validación de `author_id` en el `PUT` de posts.
 
-**Cómo lo verifiqué:** 20 pruebas manuales en Thunder Client (400, 404, 409, 200). El mensaje de error me mostró que el servidor leía el archivo viejo: comparando con mi archivo detecté que el cambio no se había pegado.
+**Cómo lo verifiqué:** 20 pruebas manuales en Thunder Client (400, 404, 409, 200). 
 
 ### 4. Tests automatizados, 11/12/2026
 
-**Prompt:** "Tests con vitest y supertest contra la base real, con al menos 6 casos (idealmente más) que cubran éxitos y errores, y que limpien los datos que crean o usen emails únicos para no ensuciar la base."
+**Prompt:** "Tests con vitest y supertest contra la base real, con al menos 6 casos que cubran éxitos y errores, y que limpien los datos que crean o usen emails únicos para no ensuciar la base."
 
-**Qué aprendí:** qué es un test automatizado (`describe`, `test`, `expect`), por qué supertest no necesita levantar el servidor y para qué sirven `beforeAll` y `afterAll`.
+**Qué aprendí:** cómo se estructura un test automatizado (describe, test, expect), por qué Supertest no necesita levantar el servidor explícitamente y qué rol cumplen los hooks beforeAll y afterAll.
 
-**Qué cambié:** agregué el script `"test": "vitest run"` y armé dos archivos: `authors.test.js` (9 tests) y `posts.test.js` (11 tests, incluido el del `JOIN`).
+**Qué modifiqué:** agregué el script `"test": "vitest run"` y armé dos archivos: `authors.test.js` (9 tests) y `posts.test.js` (11 tests, incluido el del `JOIN`).
 
-**Cómo lo verifiqué:** `npm test` con 20 tests en verde y un `SELECT * FROM authors` en pgAdmin para confirmar que no quedó basura. La IA contó mal los tests (dijo 21 y eran 20): lo noté al comparar con la salida real.
-
-En el resto de las etapas (OpenAPI y Swagger, Railway, errores globales, endpoints en memoria) usé la IA de la misma manera: pedir la explicación, adaptar el código y verificarlo antes de seguir.
+**Cómo lo verifiqué:** ejecuté npm test logrando los 20 tests en verde y corrí un SELECT * FROM authors en pgAdmin para confirmar que no quedaran datos residuales de prueba.

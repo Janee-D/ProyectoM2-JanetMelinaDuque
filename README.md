@@ -77,7 +77,6 @@ miniblog-api/
 │   └── utils/              # validators.js (validaciones)
 ├── tests/                  # authors.test.js, posts.test.js
 ├── openapi.yaml            # Documentación OpenAPI
-├── AI_LOG.md               # Registro detallado del uso de IA
 ├── .env.example
 ├── .gitignore
 └── package.json

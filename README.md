@@ -212,9 +212,9 @@ A continuación, detallo cuatro de los usos más representativos (el mismo crite
 
 **Qué modifiqué:** creé `config.js` (acepta `DATABASE_URL` o las variables sueltas del `.env`), el service con `RETURNING *` y `COALESCE`, y reescribí las rutas con `try/catch` y `next(error)`. El error `23505` (email repetido) responde 409.
 
-**Cómo lo verifiqué:** corrí node src/db/test-connection.js, hice pruebas en Thunder Client, reinicié el servidor para comprobar la persistencia de los datos y revisé la tabla directamente en pgAdmin.
+**Cómo lo verifiqué:** corrí `node src/db/test-connection.js`, hice pruebas en Thunder Client, reinicié el servidor para comprobar la persistencia de los datos y revisé la tabla directamente en pgAdmin.
 
-**Problemas resueltos:** me encontré con pool.query is not a function porque config.js estaba vacío (no había guardado los cambios). También noté que los IDs saltaban, pero confirmé que se debía a que la secuencia de SERIAL no retrocede tras un error y no a un fallo del código.
+**Problemas resueltos:** me encontré con `pool.query is not a function` porque config.js estaba vacío (no había guardado los cambios). También noté que los IDs saltaban, pero confirmé que se debía a que la secuencia de SERIAL no retrocede tras un error y no a un fallo del código.
 
 ### 3. Validaciones centralizadas, 11/12/2026
 
@@ -234,4 +234,4 @@ A continuación, detallo cuatro de los usos más representativos (el mismo crite
 
 **Qué modifiqué:** agregué el script `"test": "vitest run"` y armé dos archivos: `authors.test.js` (9 tests) y `posts.test.js` (11 tests, incluido el del `JOIN`).
 
-**Cómo lo verifiqué:** ejecuté npm test logrando los 20 tests en verde y corrí un SELECT * FROM authors en pgAdmin para confirmar que no quedaran datos residuales de prueba.
+**Cómo lo verifiqué:** ejecuté `npm test` logrando los 20 tests en verde y corrí un `SELECT * FROM authors` en pgAdmin para confirmar que no quedaran datos residuales de prueba.

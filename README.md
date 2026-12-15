@@ -225,4 +225,14 @@ Usé **Claude** (Anthropic) como apoyo de aprendizaje: para repasar con otras pa
 
 **Cómo lo verifiqué:** 20 pruebas manuales en Thunder Client (400, 404, 409, 200). El mensaje de error me mostró que el servidor leía el archivo viejo: comparando con mi archivo detecté que el cambio no se había pegado.
 
-###
+### 4. Tests automatizados, 11/12/2026
+
+**Prompt:** "Tests con vitest y supertest contra la base real, con al menos 6 casos (idealmente más) que cubran éxitos y errores, y que limpien los datos que crean o usen emails únicos para no ensuciar la base."
+
+**Qué aprendí:** qué es un test automatizado (`describe`, `test`, `expect`), por qué supertest no necesita levantar el servidor y para qué sirven `beforeAll` y `afterAll`.
+
+**Qué cambié:** agregué el script `"test": "vitest run"` y armé dos archivos: `authors.test.js` (9 tests) y `posts.test.js` (11 tests, incluido el del `JOIN`).
+
+**Cómo lo verifiqué:** `npm test` con 20 tests en verde y un `SELECT * FROM authors` en pgAdmin para confirmar que no quedó basura. La IA contó mal los tests (dijo 21 y eran 20): lo noté al comparar con la salida real.
+
+En el resto de las etapas (OpenAPI y Swagger, Railway, errores globales, endpoints en memoria) usé la IA de la misma manera: pedir la explicación, adaptar el código y verificarlo antes de seguir.

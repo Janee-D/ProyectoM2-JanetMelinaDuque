@@ -67,6 +67,7 @@ Si existe `DATABASE_URL`, se usa en lugar de las variables `DB_*` (es lo que se 
 
 ```
 miniblog-api/
+├── docs/                   # Capturas para el README
 ├── src/
 │   ├── app.js              # App de Express (exportable para los tests)
 │   ├── server.js           # Punto de entrada (escucha en el puerto)
